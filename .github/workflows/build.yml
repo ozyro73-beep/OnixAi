@@ -64,7 +64,7 @@ jobs:
                   # double-quoted Dart strings, escaping embedded double quotes.
                   match = re.match(r"^(\s*'description'\s*:\s*)'(.*)'(\s*,?\s*\n?)$", line)
                   if match:
-                      value = match.group(2).replace('"', r'\\"')
+                      value = match.group(2).replace('"', r'\"')
                       line = match.group(1) + '"' + value + '"' + match.group(3)
                   updated_lines.append(line)
               updated = "".join(updated_lines)
