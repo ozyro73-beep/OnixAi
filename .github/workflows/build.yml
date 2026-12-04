@@ -44,6 +44,27 @@ jobs:
           cd "$PROJECT_DIR"
           chmod +x setup.sh
           ./setup.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          source = Path(os.environ["PROJECT_DIR"]) / "lib/services/tools.dart"
+          if not source.is_file():
+              raise SystemExit(f"Missing expected Dart file: {source}")
+
+          text = source.read_text(encoding="utf-8")
+          fixes = [("Boss's", "Boss\\'s"), ("app's", "app\\'s")]
+          for broken, corrected in fixes:
+              count = text.count(broken)
+              print(f"{broken}: found {count}")
+              if count == 0:
+                  raise SystemExit(f"Expected broken text not found: {broken}")
+              text = text.replace(broken, corrected)
+
+          source.write_text(text, encoding="utf-8")
+          PY
+          dart format lib/services/tools.dart
+          flutter analyze
           flutter build apk --debug
 
       - name: Upload APK
