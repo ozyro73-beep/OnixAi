@@ -62,7 +62,7 @@ jobs:
                   # Description values contain natural-language apostrophes.
                   # Convert only complete single-line description values to
                   # double-quoted Dart strings, escaping embedded double quotes.
-                  match = re.match(r"^(\\s*'description'\\s*:\\s*)'(.*)'(\\s*,?\\s*\\n?)$", line)
+                  match = re.match(r"^(\s*'description'\s*:\s*)'(.*)'(\s*,?\s*\n?)$", line)
                   if match:
                       value = match.group(2).replace('"', r'\\"')
                       line = match.group(1) + '"' + value + '"' + match.group(3)
