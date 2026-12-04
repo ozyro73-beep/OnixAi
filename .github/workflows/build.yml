@@ -48,22 +48,26 @@ jobs:
           from pathlib import Path
           import os
 
-          source = Path(os.environ["PROJECT_DIR"]) / "lib/services/tools.dart"
-          if not source.is_file():
-              raise SystemExit(f"Missing expected Dart file: {source}")
+          root = Path(os.environ["PROJECT_DIR"])
+          dart_files = list(root.rglob("*.dart"))
+          print("Dart files found:", len(dart_files))
+          for path in dart_files:
+              print(path)
 
-          text = source.read_text(encoding="utf-8")
-          fixes = [("Boss's", "Boss\\'s"), ("app's", "app\\'s")]
-          for broken, corrected in fixes:
-              count = text.count(broken)
-              print(f"{broken}: found {count}")
-              if count == 0:
-                  raise SystemExit(f"Expected broken text not found: {broken}")
-              text = text.replace(broken, corrected)
-
-          source.write_text(text, encoding="utf-8")
+          replacements = [("Boss's", "Boss\\'s"), ("app's", "app\\'s")]
+          changed = 0
+          for path in dart_files:
+              source = path.read_text(encoding="utf-8")
+              updated = source
+              for broken, corrected in replacements:
+                  updated = updated.replace(broken, corrected)
+              if updated != source:
+                  path.write_text(updated, encoding="utf-8")
+                  changed += 1
+                  print("Patched:", path)
+          print("Dart files patched:", changed)
           PY
-          dart format lib/services/tools.dart
+          dart format .
           flutter analyze
           flutter build apk --debug
 
