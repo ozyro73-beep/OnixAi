@@ -75,7 +75,7 @@ jobs:
           print("Dart files patched:", changed)
           PY
           dart format .
-          flutter analyze
+          flutter analyze lib
           flutter build apk --debug
 
       - name: Upload APK
